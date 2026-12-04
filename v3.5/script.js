@@ -12,15 +12,15 @@ function updateThemeButtonIcon() {
   const sunIcon = themeButtonIcon.querySelector(".bi-sun-fill");
   const moonIcon = themeButtonIcon.querySelector(".bi-moon-fill");
 
-  sunIcon.classList.toggle("rotate-90", isDark);
-  sunIcon.classList.toggle("rotate-0", !isDark);
-  sunIcon.classList.toggle("opacity-0", isDark);
-  sunIcon.classList.toggle("opacity-100", !isDark);
+  sunIcon.classList.toggle("-rotate-90", !isDark);
+  sunIcon.classList.toggle("rotate-0", isDark);
+  sunIcon.classList.toggle("opacity-0", !isDark);
+  sunIcon.classList.toggle("opacity-100", isDark);
 
-  moonIcon.classList.toggle("rotate-0", isDark);
-  moonIcon.classList.toggle("-rotate-90", !isDark);
-  moonIcon.classList.toggle("opacity-100", isDark);
-  moonIcon.classList.toggle("opacity-0", !isDark);
+  moonIcon.classList.toggle("rotate-0", !isDark);
+  moonIcon.classList.toggle("rotate-90", isDark);
+  moonIcon.classList.toggle("opacity-100", !isDark);
+  moonIcon.classList.toggle("opacity-0", isDark);
 }
 
 updateThemeButtonIcon();
