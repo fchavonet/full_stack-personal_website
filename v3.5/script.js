@@ -5,6 +5,7 @@
 const themeToggleButton = document.getElementById("theme-toggle-button");
 const themeButtonIcon = document.getElementById("theme-button-icon");
 
+// Update theme icon.
 function updateThemeButtonIcon() {
   const isDark = document.documentElement.classList.contains("dark");
 
@@ -27,11 +28,11 @@ updateThemeButtonIcon();
 themeToggleButton.addEventListener("click", () => {
   const isDark = document.documentElement.classList.toggle("dark");
 
+  // Save theme preference for future visits.
   localStorage.setItem("theme", isDark ? "dark" : "light");
 
   updateThemeButtonIcon();
 });
-
 
 
 /***********************
@@ -86,6 +87,7 @@ function toggleMobileMenu(open) {
   hamburgerButton.setAttribute("aria-expanded", String(open));
   hamburgerButton.setAttribute("aria-label", open ? "Fermer le menu" : "Ouvrir le menu");
 
+  // Prevent scrolling behind the open menu.
   document.body.classList.toggle("overflow-hidden", open);
 
   updateHamburgerIcon();
@@ -121,6 +123,56 @@ window.addEventListener("resize", () => {
 mobileMenu.inert = true;
 updateHamburgerIcon();
 
+
+/***********************
+* TEXT ROTATE BEHAVIOR *
+***********************/
+
+const textRotate = document.getElementById("text-rotate");
+const words = textRotate.children;
+
+let currentWord = 0;
+let isResetting = false;
+
+function rotateText() {
+  if (isResetting) {
+    return;
+  }
+
+  currentWord++;
+
+  // Percentages are relative to the full column height.
+  textRotate.style.transform = `translateY(-${currentWord * 100 / words.length}%)`;
+}
+
+textRotate.addEventListener("transitionend", (event) => {
+  if (event.target !== textRotate || event.propertyName !== "transform") {
+    return;
+  }
+
+  // The last word duplicates the first for a seamless loop.
+  if (currentWord === words.length - 1) {
+    isResetting = true;
+
+    // Reset instantly to the first word.
+    textRotate.classList.add("transition-none");
+    textRotate.style.transform = "translateY(0)";
+
+    // Apply the reset before restoring animation.
+    requestAnimationFrame(() => {
+      requestAnimationFrame(() => {
+        currentWord = 0;
+        textRotate.classList.remove("transition-none");
+        isResetting = false;
+      });
+    });
+  }
+});
+
+// Rotate every 2 seconds.
+if (!window.matchMedia("(prefers-reduced-motion: reduce)").matches) {
+  setInterval(rotateText, 2000);
+}
 
 
 /**************************
