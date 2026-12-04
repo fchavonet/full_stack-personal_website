@@ -33,31 +33,84 @@
 
 <body class="min-h-screen">
     <!-- HEADER -->
-    <header class="p-4 lg:p-12 flex justify-between items-start">
+    <header class="fixed top-0 inset-x-0 p-4 lg:p-12 flex justify-between items-start border-b lg:border-none border-zinc-200 dark:border-zinc-800 bg-zinc-50 lg:bg-transparent dark:bg-zinc-950 z-30 lg:dark:bg-transparent">
         <a class="flex justify-center items-center gap-2" href="https://fchavonet.dev/">
             <span class="block w-3 h-3 shrink-0 bg-red-600"></span>
             <span class="text-xs font-medium tracking-[0.24em] uppercase">Fabien Chavonet</span>
         </a>
 
         <nav>
-
+            <ul class="hidden lg:flex flex-col justify-center items-end gap-1 text-xs font-light tracking-[0.24em] uppercase">
+                <li><a class="inline-block hover:text-red-600 hover:translate-x-1 transition-all duration-300" href="#about">À propos</a></li>
+                <li><a class="inline-block hover:text-red-600 hover:translate-x-1 transition-all duration-300" href="#projects">Projets</a></li>
+                <li><a class="inline-block hover:text-red-600 hover:translate-x-1 transition-all duration-300" href="#skills">Compétences</a></li>
+                <li><a class="inline-block hover:text-red-600 hover:translate-x-1 transition-all duration-300" href="#contact">Contact</a></li>
+            </ul>
         </nav>
     </header>
 
+    <!-- MOBILE MENU -->
+    <nav id="mobile-menu" class="fixed lg:hidden inset-0 bg-zinc-50/10 dark:bg-zinc-950/10 backdrop-blur-lg -translate-x-full transition-all ease-in-out duration-300 z-40">
+        <ul class="w-full h-full flex flex-col justify-evenly items-center text-2xl font-light tracking-[0.24em] uppercase">
+            <li class="w-full h-20">
+                <a class="w-full h-full flex flex-col justify-center items-center" href="#about">À propos</a>
+            </li>
+
+            <li class="w-full h-20">
+                <a class="w-full h-full flex flex-col justify-center items-center" href="#projects">Projets</a>
+            </li>
+
+            <li class="w-full h-20">
+                <a class="w-full h-full flex flex-col justify-center items-center" href="#skills">Compétences</a>
+            </li>
+
+            <li class="w-full h-20">
+                <a class="w-full h-full flex flex-col justify-center items-center" href="#contact">Contact</a>
+            </li>
+        </ul>
+    </nav>
+
     <!-- CONTROLS -->
-    <div class="fixed top-3 lg:top-auto right-4 lg:right-[max(3rem,calc((100vw-1536px)/2+3rem))] lg:bottom-12 flex flex-rox justify-center items-center gap-4 z-50">
+    <div class="fixed top-2 lg:top-auto right-4 lg:right-[max(3rem,calc((100vw-1536px)/2+3rem))] lg:bottom-12 flex flex-rox justify-center items-center gap-4 z-50">
+        <!-- Mobile menu toggle button -->
+        <button id="mobile-menu-toggle-button" class="lg:hidden cursor-pointer">
+            <span id="hamburger-icon" class="grid place-items-center text-2xl">
+                <i class="bi bi-list col-start-1 row-start-1 inline-block rotate-0 opacity-100 transition-all ease-in-out duration-300"></i>
+                <i class="bi bi-x col-start-1 row-start-1 inline-block -rotate-90 opacity-0 transition-all ease-in-out duration-300"></i>
+            </span>
+        </button>
+
         <!-- Theme toggle button -->
         <button id="theme-toggle-button" class="cursor-pointer" aria-label="Changer le thème">
             <span id="theme-button-icon" class="grid place-items-center">
-                <i class="bi bi-moon-fill inline-block col-start-1 row-start-1 rotate-0 opacity-100 transition-all ease-in-out duration-300"></i>
-                <i class="bi bi-sun-fill inline-block col-start-1 row-start-1 -rotate-90 opacity-0 transition-all ease-in-out duration-300"></i>
+                <i class="bi bi-sun-fill inline-block col-start-1 row-start-1 rotate-0 opacity-0 transition-all ease-in-out duration-300"></i>
+                <i class="bi bi-moon-fill inline-block col-start-1 row-start-1 -rotate-90 opacity-100 transition-all ease-in-out duration-300"></i>
             </span>
         </button>
     </div>
 
     <!-- MAIN -->
-    <main>
+    <main class="max-w-4xl mx-auto px-4">
+        <main class="max-w-4xl mx-auto px-4">
+            <section id="about" class="min-h-screen flex flex-col justify-center items-center">
+                <h2 class="text-6xl lg:text-9xl font-bold leading-13 lg:leading-28 translate-x-1">
+                    <span class="block">Développeur</span>
+                    <span class="block -translate-x-2.5 lg:-translate-x-5">Full Stack</span>
+                </h2>
+            </section>
+        </main>
 
+        <section id="projects" class="min-h-screen">
+            <h2>Projets</h2>
+        </section>
+
+        <section id="skills" class="min-h-screen">
+            <h2>Compétences</h2>
+        </section>
+
+        <section id="contact" class="min-h-screen">
+            <h2>Contact</h2>
+        </section>
     </main>
 
     <!-- FOOTER -->

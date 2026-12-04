@@ -8,18 +8,18 @@ const themeButtonIcon = document.getElementById("theme-button-icon");
 function updateThemeButtonIcon() {
   const isDark = document.documentElement.classList.contains("dark");
 
-  const moonIcon = themeButtonIcon.querySelector(".bi-moon-fill");
   const sunIcon = themeButtonIcon.querySelector(".bi-sun-fill");
+  const moonIcon = themeButtonIcon.querySelector(".bi-moon-fill");
 
-  moonIcon.classList.toggle("rotate-90", isDark);
-  moonIcon.classList.toggle("rotate-0", !isDark);
-  moonIcon.classList.toggle("opacity-0", isDark);
-  moonIcon.classList.toggle("opacity-100", !isDark);
+  sunIcon.classList.toggle("rotate-90", isDark);
+  sunIcon.classList.toggle("rotate-0", !isDark);
+  sunIcon.classList.toggle("opacity-0", isDark);
+  sunIcon.classList.toggle("opacity-100", !isDark);
 
-  sunIcon.classList.toggle("rotate-0", isDark);
-  sunIcon.classList.toggle("-rotate-90", !isDark);
-  sunIcon.classList.toggle("opacity-100", isDark);
-  sunIcon.classList.toggle("opacity-0", !isDark);
+  moonIcon.classList.toggle("rotate-0", isDark);
+  moonIcon.classList.toggle("-rotate-90", !isDark);
+  moonIcon.classList.toggle("opacity-100", isDark);
+  moonIcon.classList.toggle("opacity-0", !isDark);
 }
 
 updateThemeButtonIcon();
@@ -31,6 +31,96 @@ themeToggleButton.addEventListener("click", () => {
 
   updateThemeButtonIcon();
 });
+
+
+
+/***********************
+* MOBILE MENU BEHAVIOR *
+***********************/
+
+const hamburgerButton = document.getElementById("mobile-menu-toggle-button");
+const hamburgerIcon = document.getElementById("hamburger-icon");
+const mobileMenu = document.getElementById("mobile-menu");
+
+const mobileBreakpoint = 1024;
+let isMenuOpen = false;
+
+// Update hamburger icon.
+function updateHamburgerIcon() {
+  const menuIcon = hamburgerIcon.querySelector(".bi-list");
+  const closeIcon = hamburgerIcon.querySelector(".bi-x");
+
+  menuIcon.classList.toggle("rotate-90", isMenuOpen);
+  menuIcon.classList.toggle("rotate-0", !isMenuOpen);
+  menuIcon.classList.toggle("opacity-0", isMenuOpen);
+  menuIcon.classList.toggle("opacity-100", !isMenuOpen);
+
+  closeIcon.classList.toggle("rotate-0", isMenuOpen);
+  closeIcon.classList.toggle("-rotate-90", !isMenuOpen);
+  closeIcon.classList.toggle("opacity-100", isMenuOpen);
+  closeIcon.classList.toggle("opacity-0", !isMenuOpen);
+}
+
+// Toggle mobile menu.
+function toggleMobileMenu(open) {
+  if (open && window.innerWidth >= mobileBreakpoint) {
+    return;
+  }
+
+  if (isMenuOpen === open) {
+    return;
+  }
+
+  isMenuOpen = open;
+
+  // Restore focus before hiding the menu.
+  if (!open && mobileMenu.contains(document.activeElement)) {
+    hamburgerButton.focus();
+  }
+
+  mobileMenu.classList.toggle("translate-x-0", open);
+  mobileMenu.classList.toggle("-translate-x-full", !open);
+  mobileMenu.classList.toggle("invisible", !open);
+  mobileMenu.inert = !open;
+
+  hamburgerButton.setAttribute("aria-expanded", String(open));
+  hamburgerButton.setAttribute("aria-label", open ? "Fermer le menu" : "Ouvrir le menu");
+
+  document.body.classList.toggle("overflow-hidden", open);
+
+  updateHamburgerIcon();
+}
+
+// Hamburger button.
+hamburgerButton.addEventListener("click", () => {
+  toggleMobileMenu(!isMenuOpen);
+});
+
+// Navigation links.
+mobileMenu.querySelectorAll("a").forEach((link) => {
+  link.addEventListener("click", () => {
+    toggleMobileMenu(false);
+  });
+});
+
+// Keyboard navigation.
+document.addEventListener("keydown", (event) => {
+  if (event.key === "Escape" && isMenuOpen) {
+    toggleMobileMenu(false);
+  }
+});
+
+// Responsive.
+window.addEventListener("resize", () => {
+  if (window.innerWidth >= mobileBreakpoint) {
+    toggleMobileMenu(false);
+  }
+});
+
+// Initial state.
+mobileMenu.inert = true;
+updateHamburgerIcon();
+
 
 
 /**************************
