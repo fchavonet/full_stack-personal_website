@@ -71,7 +71,7 @@
     </nav>
 
     <!-- CONTROLS -->
-    <div class="fixed top-2 xl:top-auto right-4 xl:right-[max(3rem,calc((100vw-1490px)/2+3rem))] xl:bottom-12 flex flex-row justify-center items-center gap-4 z-50">
+    <div class="fixed top-2 xl:top-auto right-4 xl:right-[max(3rem,calc((100vw-1490px)/2+3rem))] xl:bottom-11.5 flex flex-row justify-center items-center gap-4 z-50">
         <!-- Mobile menu toggle button -->
         <button id="mobile-menu-toggle-button" class="xl:hidden cursor-pointer">
             <span id="hamburger-icon" class="grid place-items-center text-2xl">
@@ -112,43 +112,71 @@
             </h3>
 
             <div class="grid grid-cols-1 sm:grid-cols-2 gap-12">
-                <div class="flex flex-col justify-end items-start gap-4">
-                    <div class="h-full flex flex-col justify-between items-end gap-12">
+                <div class="flex flex-col justify-between items-center gap-12 xl:gap-4">
+                    <div class="w-full h-full xl:h-auto xl:flex-1 xl:min-h-0 xl:[container-type:size] flex flex-row justify-center items-stretch gap-4 xl:gap-0">
                         <!-- -->
-                        <a class="font-light tracking-[0.24em]" href="./assets/pdf/cv-fabien_chavonet-fr.pdf" download="CV - Fabien Chavonet">
-                            <span>Télécharger mon <span class="text-red-600">CV</span></span>
-                            <i class="bi bi-download"></i>
+                        <canvas id="location-globe" class="size-30 xl:size-[100cqh] shrink-0 outline-hidden"></canvas>
+
+                        <div class="flex flex-1 flex-col justify-between items-end">
+                            <!-- -->
+                            <button id="globe-reset" class="flex flex-row inline-flex self-start justify-center items-baseline gap-1 cursor-pointer">
+                                <span class="block w-1.5 h-1.5 shrink-0 rounded-full bg-red-600"></span>
+                                <span class="text-sm font-light uppercase"><span class="font-bold">Brest</span>, France</span>
+                            </button>
+
+                            <div class="flex flex-col justify-center items-center gap-2">
+                                <!-- -->
+                                <a class="text-sm font-light tracking-[0.24em]" href="./assets/pdf/cv-fabien_chavonet-fr.pdf" download="CV - Fabien Chavonet">
+                                    <span>Télécharger mon <span class="text-red-600">CV</span></span>
+                                    <i class="bi bi-download"></i>
+                                </a>
+
+                                <!-- -->
+                                <div class="w-full pe-0.75 flex flex-row justify-end items-center gap-3">
+                                    <a class="hover:text-red-600 hover:-translate-y-1 transition-all ease-in-out duration-300" href="https://github.com/fchavonet" target="_blank">
+                                        <i class="bi bi-github"></i>
+                                    </a>
+
+                                    <a class="hover:text-red-600 hover:-translate-y-1 transition-all ease-in-out duration-300" href="https://fchavonet.itch.io/" target="_blank">
+                                        <i class="bi bi-joystick"></i>
+                                    </a>
+
+                                    <a class="hover:text-red-600 hover:-translate-y-1 transition-all ease-in-out duration-300" href="https://www.linkedin.com/feed/" target="_blank">
+                                        <i class="bi bi-linkedin"></i>
+                                    </a>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="flex flex-col justify-center items-end gap-1">
+                        <!-- -->
+                        <a href="https://github.com/fchavonet" target="_blank">
+                            <img class="dark:invert dark:hue-rotate-180 dark:mix-blend-screen" src="https://ghchart.rshah.org/dc2626/fchavonet">
                         </a>
 
-                        <div class="flex flex-col justify-center items-end gap-1">
-                            <!-- -->
-                            <a href="https://github.com/fchavonet" target="_blank">
-                                <img class="dark:invert dark:hue-rotate-180 dark:mix-blend-screen" src="https://ghchart.rshah.org/dc2626/fchavonet">
-                            </a>
+                        <!-- -->
+                        <div class="flex flex-row flex-wrap justify-start items-center gap-2">
+                            <div class="flex flex-row justify-start items-baseline gap-1">
+                                <span id="repo-count" class="text-sm font-bold">...</span>
+                                <span class="text-xs text-zinc-500">Dépôts</span>
+                            </div>
 
-                            <!-- -->
-                            <div class="flex flex-row flex-wrap justify-start items-center gap-2">
-                                <div class="flex flex-row justify-start items-baseline gap-1">
-                                    <span id="repo-count" class="text-sm font-bold">...</span>
-                                    <span class="text-xs text-zinc-500">Dépôts</span>
-                                </div>
+                            <div class="flex flex-row justify-start items-baseline gap-1">
+                                <span id="followers-count" class="text-sm font-bold">...</span>
+                                <span class="text-xs text-zinc-500">Abonnés</span>
+                            </div>
 
-                                <div class="flex flex-row justify-start items-baseline gap-1">
-                                    <span id="followers-count" class="text-sm font-bold">...</span>
-                                    <span class="text-xs text-zinc-500">Abonnés</span>
-                                </div>
-
-                                <div class="flex flex-row justify-start items-baseline gap-1">
-                                    <span id="stars-count" class="text-sm font-bold">...</span>
-                                    <span class="text-xs text-zinc-500">Étoiles</span>
-                                </div>
+                            <div class="flex flex-row justify-start items-baseline gap-1">
+                                <span id="stars-count" class="text-sm font-bold">...</span>
+                                <span class="text-xs text-zinc-500">Étoiles</span>
                             </div>
                         </div>
                     </div>
                 </div>
 
                 <p class="pb-0.5 text-xs text-zinc-500">
-                    Développeur Full Stack au parcours atypique, j'ai travaillé dans différents environnements, notamment chez Apple et Tesla, avant de me reconvertir dans le développement logiciel à la Holberton School.
+                    Développeur Full Stack au parcours atypique, j'ai travaillé dans différents environnements, notamment chez Apple et Tesla, avant de me reconvertir dans le développement logiciel à la <a class="text-red-600 hover:underline underline-offset-2" href="https://hbtn.dev/" target="_blank">Holberton School</a>.
                     <br><br>
                     J'y ai rapidement rejoint l'équipe pédagogique comme Coach Software Engineer, d'abord en stage, puis en alternance. Entre accompagnement des étudiants, suivi de projets et développement d'outils, j'ai acquis une expérience technique et humaine qui m'a valu une proposition de CDI, avant même la fin de ma formation.
                     <br><br>

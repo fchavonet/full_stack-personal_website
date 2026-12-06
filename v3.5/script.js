@@ -169,6 +169,277 @@ if (!window.matchMedia("(prefers-reduced-motion: reduce)").matches) {
 }
 
 
+/**************************
+ * LOCATION GLOBE BEHAVIOR *
+ **************************/
+
+Promise.all([
+  import("https://cdn.jsdelivr.net/npm/d3-geo@3.1.1/+esm"),
+  import("https://cdn.jsdelivr.net/npm/topojson-client@3.1.0/+esm"),
+  fetch("https://cdn.jsdelivr.net/npm/world-atlas@2.0.2/countries-110m.json").then((response) => {
+    if (!response.ok) {
+      throw new Error("World map could not be loaded.");
+    }
+
+    return response.json();
+  }),
+]).then(([{ geoOrthographic, geoPath, geoRotation }, { mesh }, world]) => {
+  const canvas = document.getElementById("location-globe");
+  const resetButton = document.getElementById("globe-reset");
+
+  if (!canvas || !resetButton) return;
+
+  const context = canvas.getContext("2d");
+
+  if (!context) return;
+
+  const viewLatitude = 25;
+  const orient = geoRotation([4.4861, -viewLatitude]);
+
+  const brest = {
+    type: "Point",
+    coordinates: orient([-4.4861, 48.3904]),
+  };
+
+  const initialRotation = [0, 0];
+  const rotation = [...initialRotation];
+  const reducedMotion = window.matchMedia("(prefers-reduced-motion: reduce)");
+
+  const rotationSpeed = 6;
+  const returnDuration = 900;
+  const pauseDuration = 30000;
+
+  const coasts = mesh(world, world.objects.land);
+  const borders = mesh(world, world.objects.countries, (a, b) => a !== b);
+
+  // Adjust the map once to keep Brest at a constant height.
+  [coasts, borders].forEach((geometry) => {
+    geometry.coordinates = geometry.coordinates.map((line) => line.map(orient));
+  });
+
+  const front = geoOrthographic().clipAngle(90).precision(0.3);
+  const back = geoOrthographic().reflectX(true).clipAngle(90).precision(0.3);
+
+  const frontPath = geoPath(front, context).pointRadius(3);
+  const backPath = geoPath(back, context);
+
+  let width = 0;
+  let height = 0;
+  let pointer = null;
+  let returning = null;
+  let pauseUntil = 0;
+  let previousTime = performance.now();
+
+  // Enable keyboard and touch interaction.
+  canvas.tabIndex = 0;
+  canvas.style.touchAction = "none";
+
+  function stroke(path, geometry, opacity, thickness) {
+    context.beginPath();
+    path(geometry);
+    context.globalAlpha = opacity;
+    context.lineWidth = thickness;
+    context.stroke();
+  }
+
+  function draw() {
+    if (!width || !height) return;
+
+    front.rotate(rotation);
+    back.rotate([rotation[0] + 180, -rotation[1]]);
+
+    context.clearRect(0, 0, width, height);
+    context.save();
+    context.beginPath();
+    context.arc(width / 2, height / 2, front.scale(), 0, Math.PI * 2);
+    context.clip();
+
+    const isDark = document.documentElement.classList.contains("dark");
+
+    context.strokeStyle = isDark ? "#fafafa" : "#18181b";
+    context.lineJoin = "round";
+
+    stroke(backPath, coasts, 0.12, 0.7);
+    stroke(frontPath, borders, 0.3, 0.6);
+    stroke(frontPath, coasts, 0.9, 0.5);
+
+    context.beginPath();
+    context.arc(width / 2, height / 2, front.scale(), 0, Math.PI * 2);
+    context.globalAlpha = 0.4;
+    context.lineWidth = 0.8;
+    context.stroke();
+
+    context.beginPath();
+    frontPath(brest);
+    context.globalAlpha = 1;
+    context.fillStyle = "#dc2626";
+    context.fill();
+
+    context.restore();
+  }
+
+  // Adapt to the canvas size and screen density.
+  function resize() {
+    width = canvas.clientWidth;
+    height = canvas.clientHeight;
+
+    if (!width || !height) return;
+
+    const ratio = Math.min(window.devicePixelRatio || 1, 2);
+
+    canvas.width = Math.round(width * ratio);
+    canvas.height = Math.round(height * ratio);
+    context.setTransform(ratio, 0, 0, ratio, 0, 0);
+
+    [front, back].forEach((projection) => {
+      projection
+        .translate([width / 2, height / 2])
+        .scale(Math.min(width, height) * 0.46);
+    });
+
+    draw();
+  }
+
+  function rotate(dx, dy) {
+    rotation[0] = (rotation[0] + dx) % 360;
+    rotation[1] = Math.max(-89.5, Math.min(89.5, rotation[1] + dy));
+
+    draw();
+  }
+
+  function pauseRotation() {
+    returning = null;
+    pauseUntil = performance.now() + pauseDuration;
+  }
+
+  function returnTo(target, pauseAfter = false) {
+    returning = {
+      from: [...rotation],
+      target: [...target],
+      dx: ((target[0] - rotation[0] + 180) % 360 + 360) % 360 - 180,
+      dy: target[1] - rotation[1],
+      elapsed: 0,
+      pauseAfter,
+    };
+  }
+
+  // One animation loop for rotation and smooth transitions.
+  function animate(time) {
+    const elapsed = Math.min(time - previousTime, 50);
+    previousTime = time;
+
+    if (returning) {
+      returning.elapsed += elapsed;
+
+      const progress = Math.min(returning.elapsed / returnDuration, 1);
+      const eased = progress * progress * (3 - 2 * progress);
+
+      rotation[0] = returning.from[0] + returning.dx * eased;
+      rotation[1] = returning.from[1] + returning.dy * eased;
+
+      if (progress === 1) {
+        const { target, pauseAfter } = returning;
+
+        rotation[0] = target[0];
+        rotation[1] = target[1];
+        returning = null;
+
+        if (pauseAfter) pauseRotation();
+      }
+
+      draw();
+    } else if (!pointer && time >= pauseUntil && !reducedMotion.matches) {
+      // Restore the initial axis after a manual tilt.
+      if (rotation[1] !== 0) {
+        returnTo([rotation[0], 0]);
+      } else {
+        rotate(elapsed * rotationSpeed / 1000, 0);
+      }
+    }
+
+    requestAnimationFrame(animate);
+  }
+
+  // Mouse and touch controls.
+  canvas.addEventListener("pointerdown", (event) => {
+    if (!event.isPrimary || event.button !== 0) return;
+
+    pauseRotation();
+
+    pointer = {
+      id: event.pointerId,
+      x: event.clientX,
+      y: event.clientY,
+    };
+
+    canvas.setPointerCapture(event.pointerId);
+    canvas.focus({ preventScroll: true });
+  });
+
+  canvas.addEventListener("pointermove", (event) => {
+    if (!pointer || event.pointerId !== pointer.id) return;
+
+    rotate(
+      (event.clientX - pointer.x) * 0.6,
+      -(event.clientY - pointer.y) * 0.6
+    );
+
+    pointer.x = event.clientX;
+    pointer.y = event.clientY;
+  });
+
+  ["pointerup", "pointercancel", "lostpointercapture"].forEach((type) => {
+    canvas.addEventListener(type, (event) => {
+      if (pointer && event.pointerId === pointer.id) {
+        pointer = null;
+        pauseRotation();
+      }
+    });
+  });
+
+  canvas.addEventListener("keydown", (event) => {
+    const directions = {
+      ArrowLeft: [-8, 0],
+      ArrowRight: [8, 0],
+      ArrowUp: [0, 8],
+      ArrowDown: [0, -8],
+    };
+
+    if (!directions[event.key]) return;
+
+    event.preventDefault();
+    pauseRotation();
+    rotate(...directions[event.key]);
+  });
+
+  // Return to Brest, then pause for 30 seconds.
+  resetButton.addEventListener("click", () => {
+    pauseRotation();
+
+    if (reducedMotion.matches) {
+      rotation[0] = initialRotation[0];
+      rotation[1] = initialRotation[1];
+      draw();
+      return;
+    }
+
+    returnTo(initialRotation, true);
+  });
+
+  new ResizeObserver(resize).observe(canvas);
+
+  new MutationObserver(draw).observe(document.documentElement, {
+    attributes: true,
+    attributeFilter: ["class"],
+  });
+
+  resize();
+  requestAnimationFrame(animate);
+}).catch((error) => {
+  console.error("Error initializing globe:", error);
+});
+
+
 /*****************************
 * GITHUB STATISTICS BEHAVIOR *
 *****************************/
